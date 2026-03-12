@@ -454,6 +454,11 @@ var embeddedTemplates = map[string]string{
             color: #dadce0;
             cursor: not-allowed;
         }
+        .pagination .ellipsis {
+            color: #5f6368;
+            border: none;
+            background: transparent;
+        }
         .page-info {
             color: #5f6368;
             font-size: 14px;
@@ -575,7 +580,9 @@ var embeddedTemplates = map[string]string{
                     {{$currentPage := .Page}}
                     {{$totalPages := .TotalPages}}
                     {{range $i := paginationRange .Page .TotalPages}}
-                        {{if eq $i $currentPage}}
+                        {{if eq $i -1}}
+                        <span class="ellipsis">...</span>
+                        {{else if eq $i $currentPage}}
                         <span class="active">{{$i}}</span>
                         {{else}}
                         <a href="?action=select&db={{$.Database}}&table={{$.TableName}}&page={{$i}}&limit={{$.Limit}}">{{$i}}</a>
