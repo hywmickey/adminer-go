@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{.Title}}</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f5f5f5; }
+        .header {
+            background: #1a73e8;
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header a { color: white; text-decoration: none; }
+        .logo { font-weight: bold; font-size: 20px; }
+        .breadcrumb { color: #9aa0a6; font-size: 14px; margin: 20px 30px; }
+        .breadcrumb a { color: #1a73e8; text-decoration: none; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 0 30px 30px 30px; }
+        .actions { margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+        .actions a, .actions button {
+            padding: 8px 16px;
+            background: white;
+            color: #1a73e8;
+            text-decoration: none;
+            border: 1px solid #dadce0;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .actions a:hover, .actions button:hover { background: #f1f3f4; }
+        .result-info { color: #5f6368; font-size: 14px; }
+        .table-wrapper { overflow-x: auto; background: white; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        table { min-width: 100%; border-collapse: collapse; }
+        th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid #e8eaed; white-space: nowrap; max-width: 300px; overflow: hidden; text-overflow: ellipsis; }
+        th { background: #f1f3f4; font-weight: 500; color: #3c4043; position: sticky; top: 0; }
+        tr:hover { background: #f8f9fa; }
+        .null { color: #9aa0a6; font-style: italic; }
+        .blob { background: #e8f0fe; padding: 4px 8px; border-radius: 4px; font-family: monospace; }
+        .pagination { margin-top: 20px; text-align: center; }
+        .pagination a, .pagination span {
+            display: inline-block;
+            padding: 8px 14px;
+            margin: 0 4px;
+            background: white;
+            border: 1px solid #dadce0;
+            border-radius: 4px;
+            text-decoration: none;
+            color: #1a73e8;
+        }
+        .pagination a:hover { background: #f1f3f4; }
+        .pagination .current { background: #1a73e8; color: white; border-color: #1a73e8; }
+        .empty { text-align: center; padding: 60px; color: #5f6368; }
+        h1 { margin: 0; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">🗄️ Adminer-Go</div>
+        <div>
+            <span style="background: rgba(255,255,255,0.2); color: white; padding: 2px 8px; border-radius: 12px; font-size: 12px;">{{.DriverName}}</span>
+            <a href="/disconnect" style="margin-left: 15px;">Disconnect</a>
+        </div>
+    </div>
+
+    <div class="breadcrumb">
+        <a href="/">Databases</a> /
+        <a href="?action=tables&db={{.Database}}">{{.Database}}</a> /
+        {{.TableName}}
+    </div>
+
+    <div class="container">
+        <div class="actions">
+            <h1>{{.TableName}}</h1>
+            <span class="result-info">{{.Result.RowCount}} rows</span>
+            <div style="flex: 1;"></div>
+            <a href="?action=structure&db={{.Database}}&table={{.TableName}}">Structure</a>
+            <a href="?action=sql&db={{.Database}}&table={{.TableName}}">SQL</a>
+            <a href="?action=export&db={{.Database}}&table={{.TableName}}">Export</a>
+        </div>
+
+        {{if .Result.Rows}}
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        {{range .Result.Columns}}
+                        <th>{{.Name}}</th>
+                        {{end}}
+                    </tr>
+                </thead>
+                <tbody>
+                    {{range .Result.Rows}}
+                    <tr>
+                        {{range $col, $val := .}}
+                        <td>
+                            {{if $val}}
+                                {{if (isBlob $.Result.Columns $col)}}
+                                <span class="blob">[BLOB]</span>
+                                {{else}}
+                                {{formatValue $val}}
+                                {{end}}
+                            {{else}}
+                                <span class="null">NULL</span>
+                            {{end}}
+                        </td>
+                        {{end}}
+                    </tr>
+                    {{end}}
+                </tbody>
+            </table>
+        </div>
+
+        {{if gt .Result.RowCount .Limit}}
+        <div class="pagination">
+            {{if gt .Offset 0}}
+            <a href="?action=select&db={{.Database}}&table={{.TableName}}&offset={{subtract .Offset .Limit}}&limit={{.Limit}}">Previous</a>
+            {{end}}
+            <span class="current">{{add (divide .Offset .Limit) 1}}</span>
+            <a href="?action=select&db={{.Database}}&table={{.TableName}}&offset={{add .Offset .Limit}}&limit={{.Limit}}">Next</a>
+        </div>
+        {{end}}
+        {{else}}
+        <div class="empty">No data in table</div>
+        {{end}}
+    </div>
+
+    <script>
+        function subtract(a, b) { return a - b; }
+        function add(a, b) { return a + b; }
+        function divide(a, b) { return Math.floor(a / b); }
+        function isBlob(cols, col) {
+            for (let c of cols) {
+                if (c.Name === col) {
+                    return c.Type.toLowerCase().includes('blob') || c.Type.toLowerCase().includes('binary');
+                }
+            }
+            return false;
+        }
+        function formatValue(v) {
+            if (v === null) return 'NULL';
+            if (typeof v === 'string' && v.length > 100) return v.substring(0, 100) + '...';
+            return v;
+        }
+    </script>
+</body>
+</html>

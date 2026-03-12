@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{.Title}}</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f5f5f5; }
+        .header {
+            background: #1a73e8;
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header a { color: white; text-decoration: none; }
+        .logo { font-weight: bold; font-size: 20px; }
+        .breadcrumb { color: #9aa0a6; font-size: 14px; margin: 20px 30px; }
+        .breadcrumb a { color: #1a73e8; text-decoration: none; }
+        .container { max-width: 800px; margin: 0 auto; padding: 0 30px 30px 30px; }
+        .form-section {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            border-radius: 4px;
+        }
+        .form-section h2 {
+            font-size: 16px;
+            font-weight: 500;
+            margin-bottom: 15px;
+            color: #3c4043;
+        }
+        .form-group { margin-bottom: 15px; }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #5f6368;
+        }
+        select, input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #dadce0;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .checkbox-group { display: flex; gap: 15px; flex-wrap: wrap; }
+        .checkbox-group label { display: flex; align-items: center; gap: 5px; }
+        button {
+            padding: 12px 24px;
+            background: #1a73e8;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        button:hover { background: #1557b0; }
+        h1 { margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">🗄️ Adminer-Go</div>
+        <div>
+            <span style="background: rgba(255,255,255,0.2); color: white; padding: 2px 8px; border-radius: 12px; font-size: 12px;">{{.DriverName}}</span>
+            <a href="/disconnect" style="margin-left: 15px;">Disconnect</a>
+        </div>
+    </div>
+
+    <div class="breadcrumb">
+        <a href="/">Databases</a> /
+        {{if .Database}}<a href="?action=tables&db={{.Database}}">{{.Database}}</a> /{{end}}
+        Export
+    </div>
+
+    <div class="container">
+        <h1>Export</h1>
+
+        <form method="POST" action="?action=export&db={{.Database}}&table={{.TableName}}">
+            <div class="form-section">
+                <h2>Output Format</h2>
+                <div class="form-group">
+                    <label>Format</label>
+                    <select name="format">
+                        <option value="sql">SQL</option>
+                        <option value="csv">CSV</option>
+                        <option value="json">JSON</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Output</label>
+                    <select name="output">
+                        <option value="text">Show in browser</option>
+                        <option value="file">Download as file</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h2>Options</h2>
+                <div class="checkbox-group">
+                    <label>
+                        <input type="checkbox" name="structure" checked> Structure
+                    </label>
+                    <label>
+                        <input type="checkbox" name="data" checked> Data
+                    </label>
+                    <label>
+                        <input type="checkbox" name="drop"> Add DROP TABLE
+                    </label>
+                </div>
+            </div>
+
+            <button type="submit">Export</button>
+        </form>
+    </div>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(php:*)",
+      "Bash(go mod:*)",
+      "Bash(go get:*)",
+      "Bash(go build:*)",
+      "Bash(./adminer:*)",
+      "Bash(pkill:*)",
+      "Bash(docker exec:*)",
+      "Bash(lsof:*)",
+      "Bash(curl:*)",
+      "Bash(pgrep:*)",
+      "Bash(mysql:*)"
+    ]
+  }
+}

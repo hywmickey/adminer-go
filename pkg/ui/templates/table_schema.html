@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{.Title}}</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f5f5f5; }
+        .header {
+            background: #1a73e8;
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header a { color: white; text-decoration: none; }
+        .logo { font-weight: bold; font-size: 20px; }
+        .breadcrumb { color: #9aa0a6; font-size: 14px; margin: 20px 30px; }
+        .breadcrumb a { color: #1a73e8; text-decoration: none; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 30px 30px 30px; }
+        .actions { margin-bottom: 20px; }
+        .actions a, .actions button {
+            display: inline-block;
+            padding: 8px 16px;
+            margin-right: 10px;
+            background: white;
+            color: #1a73e8;
+            text-decoration: none;
+            border: 1px solid #dadce0;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .actions a:hover, .actions button:hover { background: #f1f3f4; }
+        .section {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            border-radius: 4px;
+        }
+        .section h2 {
+            font-size: 16px;
+            font-weight: 500;
+            margin-bottom: 15px;
+            color: #3c4043;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #e8eaed; }
+        th { background: #f1f3f4; font-weight: 500; color: #3c4043; }
+        .type { font-family: monospace; }
+        .pk { color: #d93025; font-weight: 600; }
+        .nullable { color: #9aa0a6; font-style: italic; }
+        .not-null { color: #137333; font-weight: 500; }
+        h1 { margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">🗄️ Adminer-Go</div>
+        <div>
+            <span style="background: rgba(255,255,255,0.2); color: white; padding: 2px 8px; border-radius: 12px; font-size: 12px;">{{.DriverName}}</span>
+            <a href="/disconnect" style="margin-left: 15px;">Disconnect</a>
+        </div>
+    </div>
+
+    <div class="breadcrumb">
+        <a href="/">Databases</a> /
+        <a href="?action=tables&db={{.Database}}">{{.Database}}</a> /
+        {{.Schema.Name}}
+    </div>
+
+    <div class="container">
+        <h1>Structure: {{.Schema.Name}}</h1>
+
+        <div class="actions">
+            <a href="?action=select&db={{.Database}}&table={{.Schema.Name}}">Browse</a>
+            <a href="?action=sql&db={{.Database}}&table={{.Schema.Name}}">SQL</a>
+            <a href="?action=export&db={{.Database}}&table={{.Schema.Name}}">Export</a>
+        </div>
+
+        <div class="section">
+            <h2>Columns ({{len .Schema.Columns}})</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Type</th>
+                        <th>Nullable</th>
+                        <th>Default</th>
+                        <th>Extra</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{range .Schema.Columns}}
+                    <tr>
+                        <td>
+                            {{$isPK := false}}
+                            {{range $.Schema.Indexes}}
+                            {{if eq .Type "PRIMARY"}}
+                            {{range .Columns}}
+                            {{if eq . $.Name}}
+                            {{$isPK = true}}
+                            {{end}}
+                            {{end}}
+                            {{end}}
+                            {{end}}
+                            {{if $isPK}}<span class="pk">🔑</span> {{end}}
+                            <strong>{{.Name}}</strong>
+                        </td>
+                        <td class="type">{{.Type}}{{if .Length}}({{.Length}}){{end}}</td>
+                        <td>{{if .Nullable}}<span class="nullable">Yes</span>{{else}}<span class="not-null">No</span>{{end}}</td>
+                        <td>{{.Default}}</td>
+                        <td>
+                            {{if .AutoIncrement}}Auto Increment{{end}}
+                        </td>
+                    </tr>
+                    {{end}}
+                </tbody>
+            </table>
+        </div>
+
+        {{if .Schema.Indexes}}
+        <div class="section">
+            <h2>Indexes ({{len .Schema.Indexes}})</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Type</th>
+                        <th>Columns</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{range .Schema.Indexes}}
+                    <tr>
+                        <td>{{.Name}}</td>
+                        <td>
+                            {{if eq .Type "PRIMARY"}}<strong class="pk">PRIMARY</strong>{{end}}
+                            {{if eq .Type "UNIQUE"}}<strong>UNIQUE</strong>{{end}}
+                            {{if eq .Type "INDEX"}}INDEX{{end}}
+                        </td>
+                        <td>{{range .Columns}}{{.}}, {{end}}</td>
+                    </tr>
+                    {{end}}
+                </tbody>
+            </table>
+        </div>
+        {{end}}
+    </div>
+</body>
+</html>

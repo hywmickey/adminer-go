@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{.Title}}</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f5f5f5; }
+        .header {
+            background: #1a73e8;
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header a { color: white; text-decoration: none; }
+        .logo { font-weight: bold; font-size: 20px; }
+        .breadcrumb { color: #9aa0a6; font-size: 14px; margin: 20px 30px; }
+        .breadcrumb a { color: #1a73e8; text-decoration: none; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 0 30px 30px 30px; }
+        .editor {
+            background: white;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            border-radius: 4px;
+        }
+        .editor textarea {
+            width: 100%;
+            min-height: 150px;
+            padding: 12px;
+            border: 1px solid #dadce0;
+            border-radius: 4px;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 13px;
+            resize: vertical;
+        }
+        .editor textarea:focus {
+            outline: none;
+            border-color: #1a73e8;
+        }
+        .editor button {
+            margin-top: 10px;
+            padding: 10px 24px;
+            background: #1a73e8;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .editor button:hover { background: #1557b0; }
+        .error {
+            background: #fce8e6;
+            color: #c5221f;
+            padding: 12px 16px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+        .result-info {
+            background: #e6f4ea;
+            color: #137333;
+            padding: 12px 16px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+        .result-info span { margin-right: 20px; }
+        .table-wrapper { overflow-x: auto; background: white; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        table { min-width: 100%; border-collapse: collapse; }
+        th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid #e8eaed; }
+        th { background: #f1f3f4; font-weight: 500; color: #3c4043; }
+        tr:hover { background: #f8f9fa; }
+        .null { color: #9aa0a6; font-style: italic; }
+        h1 { margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">🗄️ Adminer-Go</div>
+        <div>
+            <span style="background: rgba(255,255,255,0.2); color: white; padding: 2px 8px; border-radius: 12px; font-size: 12px;">{{.DriverName}}</span>
+            <a href="/disconnect" style="margin-left: 15px;">Disconnect</a>
+        </div>
+    </div>
+
+    <div class="breadcrumb">
+        <a href="/">Databases</a> /
+        {{if .Database}}<a href="?action=tables&db={{.Database}}">{{.Database}}</a> /{{end}}
+        SQL Query
+    </div>
+
+    <div class="container">
+        <h1>SQL Query</h1>
+
+        <form method="POST" class="editor">
+            <textarea name="sql" placeholder="SELECT * FROM table_name LIMIT 10;">{{.SQL}}</textarea>
+            <button type="submit">Execute</button>
+        </form>
+
+        {{if .Error}}
+        <div class="error">{{.Error}}</div>
+        {{end}}
+
+        {{if .Result}}
+        <div class="result-info">
+            {{if .Result.RowCount}}
+            <span>📋 {{.Result.RowCount}} rows</span>
+            {{end}}
+            {{if .Result.Affected}}
+            <span>✏️ {{.Result.Affected}} affected</span>
+            {{end}}
+            {{if .Result.LastInsert}}
+            <span>🆔 Last ID: {{.Result.LastInsert}}</span>
+            {{end}}
+            <span>⏱️ {{printf "%.3f" .Result.Duration}}s</span>
+        </div>
+
+        {{if .Result.Columns}}
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        {{range .Result.Columns}}
+                        <th>{{.Name}}</th>
+                        {{end}}
+                    </tr>
+                </thead>
+                <tbody>
+                    {{range .Result.Rows}}
+                    <tr>
+                        {{range $col, $val := .}}
+                        <td>
+                            {{if $val}}
+                            {{$val}}
+                            {{else}}
+                            <span class="null">NULL</span>
+                            {{end}}
+                        </td>
+                        {{end}}
+                    </tr>
+                    {{end}}
+                </tbody>
+            </table>
+        </div>
+        {{end}}
+        {{end}}
+    </div>
+</body>
+</html>
